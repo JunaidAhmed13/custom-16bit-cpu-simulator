@@ -1,3 +1,5 @@
+"""Assembles and runs all five programs, saves traces, and draws the four graphs in graphs/."""
+
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -7,6 +9,7 @@ import simulator
 from cpu import *
 
 programs = ['p1_add_sub', 'p2_fibonacci', 'p3_reverse_copy', 'p2_fibonacci_opt', 'xor_demo']
+# the three required programs
 main3 = ['p1_add_sub', 'p2_fibonacci', 'p3_reverse_copy']
 labels = ['Program 1', 'Program 2', 'Program 3']
 colors = ['#4C72B0', '#DD8452', '#55A868']

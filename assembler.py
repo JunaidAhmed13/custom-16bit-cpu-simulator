@@ -1,8 +1,12 @@
+"""Two-pass assembler for the Group 16 processor.
+Reads an .asm file and writes output/<name>.hex (address + word) and output/<name>.lst (listing)."""
+
 import sys
 import os
 from cpu import *
 
 
+# read a decimal or 0x hex number
 def to_number(text):
     text = text.strip()
     if text.lower().startswith('0x'):
@@ -10,6 +14,7 @@ def to_number(text):
     return int(text)
 
 
+# turn 'R3' into 3, reject anything outside R0-R7
 def to_register(text):
     text = text.strip().upper()
     if len(text) != 2 or text[0] != 'R' or text[1] not in '01234567':
@@ -26,9 +31,9 @@ def to_value(text, labels):
 
 
 def assemble(lines):
-    labels = {}
-    code = []
-    data = {}
+    labels = {}   # label name -> address
+    code = []     # (address, instruction text)
+    data = {}     # memory address -> value from DATA lines
 
     # pass 1: remove comments, save labels and DATA values
     address = 0
@@ -39,6 +44,7 @@ def assemble(lines):
         if line == "":
             continue
 
+        # DATA 128: 7, 61 puts values in memory before the run
         if line.upper().startswith("DATA"):
             start, values = line[4:].split(':')
             start = to_number(start)
@@ -47,6 +53,7 @@ def assemble(lines):
                 start += 1
             continue
 
+        # a label marks the address of the next instruction
         if ':' in line:
             label, line = line.split(':', 1)
             labels[label.strip().upper()] = address
@@ -69,11 +76,15 @@ def assemble(lines):
         if op not in opcodes:
             raise Exception("unknown instruction: " + line)
 
+        # opcode goes in the top 4 bits
         word = opcodes[op] << 12
+        # register format: opcode rd rs 0
         if op in REG_FORMAT:
             word = word | to_register(args[0]) << 8 | to_register(args[1]) << 4
+        # immediate format: opcode rd value/address
         elif op in IMM_FORMAT:
             word = word | to_register(args[0]) << 8 | to_value(args[1], labels)
+        # jump format: opcode 0 address
         elif op in JUMP_FORMAT:
             word = word | to_value(args[0], labels)
 
@@ -82,6 +93,7 @@ def assemble(lines):
     return words, data
 
 
+# write the .hex and .lst files
 def save(name, words, data):
     os.makedirs("output", exist_ok=True)
 

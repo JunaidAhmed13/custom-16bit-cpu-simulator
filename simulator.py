@@ -1,17 +1,24 @@
+"""Simulator for the Group 16 processor.
+Loads machine code from a .hex file and runs fetch, decode, execute until HLT,
+counting instructions, cycles, memory accesses and the instruction mix."""
+
 import sys
 from cpu import *
 
-registers = [0] * 8
-memory = [0] * 256
+# processor state
+registers = [0] * 8       # R0 to R7
+memory = [0] * 256        # 256 words of 16 bits
 flags = {'Z': 0, 'N': 0}
 pc = 0
 
+# performance counters
 cycles = 0
 instruction_count = 0
 memory_accesses = 0
-mix = {}
+mix = {}                  # instruction name -> times executed
 
 
+# clear everything before a new run
 def reset():
     global pc, cycles, instruction_count, memory_accesses, mix
     for i in range(8):
@@ -27,6 +34,7 @@ def reset():
     mix = {}
 
 
+# put every word from the .hex file into memory
 def load(hex_file):
     # each line is: address word
     for line in open(hex_file):
@@ -35,12 +43,14 @@ def load(hex_file):
             memory[int(parts[0], 16)] = int(parts[1], 16)
 
 
+# 16-bit two's complement to a normal signed number
 def signed(value):
     if value & 0x8000:
         return value - 65536
     return value
 
 
+# Z = result is zero, N = bit 15 of the result
 def set_flags(value):
     if value == 0:
         flags['Z'] = 1
@@ -49,6 +59,7 @@ def set_flags(value):
     flags['N'] = (value >> 15) & 1
 
 
+# turn a word back into text for the trace
 def disassemble(ir):
     op = names[ir >> 12]
     rd = (ir >> 8) & 0xF
@@ -65,6 +76,7 @@ def disassemble(ir):
     return op + " " + format(value, '02X')
 
 
+# run one instruction, return the word and its name
 def step(mem_cost):
     global pc, cycles, instruction_count, memory_accesses
 
@@ -78,12 +90,13 @@ def step(mem_cost):
     rs = (ir >> 4) & 0xF
     value = ir & 0xFF
 
-    # execute
+    # execute (default cost is 1 cycle)
     cost = 1
     if op == 'HLT':
         pass
     elif op == 'LDI':
         registers[rd] = value
+    # memory instructions cost M cycles
     elif op == 'LD':
         registers[rd] = memory[value]
         cost = mem_cost
@@ -100,6 +113,7 @@ def step(mem_cost):
         memory[registers[rs] & 0xFF] = registers[rd]
         cost = mem_cost
         memory_accesses += 1
+    # register instructions, & 0xFFFF keeps 16 bits
     elif op == 'MOV':
         registers[rd] = registers[rs]
     elif op == 'ADD':
@@ -108,11 +122,14 @@ def step(mem_cost):
     elif op == 'SUB':
         registers[rd] = (registers[rd] - registers[rs]) & 0xFFFF
         set_flags(registers[rd])
+    # CMP only changes the flags
     elif op == 'CMP':
         set_flags((registers[rd] - registers[rs]) & 0xFFFF)
+    # assigned instruction
     elif op == 'XOR':
         registers[rd] = registers[rd] ^ registers[rs]
         set_flags(registers[rd])
+    # jumps cost 2 when taken, 1 when not
     elif op == 'JMP':
         pc = value
         cost = 2
@@ -143,11 +160,13 @@ def step(mem_cost):
     return ir, op
 
 
+# run a whole program and build the trace and results
 def run(hex_file, mem_cost=M, show=True):
     reset()
     load(hex_file)
     out = []
 
+    # group number and enrollments, as the brief asks
     out.append("Group " + str(GROUP) + "   " + MEMBER_1 + " " + ENROLL_1 + "   " + MEMBER_2 + " " + ENROLL_2)
     out.append("Opcode key K = " + format(K, 'X') + "   memory cost M = " + str(mem_cost))
     out.append("")
@@ -157,6 +176,7 @@ def run(hex_file, mem_cost=M, show=True):
     header += "  Z N  Cycles"
     out.append(header)
 
+    # one trace line per step, 10000 is a safety limit
     step_no = 0
     while step_no < 10000:
         old_pc = pc
@@ -170,6 +190,7 @@ def run(hex_file, mem_cost=M, show=True):
         if op == 'HLT':
             break
 
+    # summary
     cpi = cycles / instruction_count
     out.append("")
     out.append("Instructions executed: " + str(instruction_count))

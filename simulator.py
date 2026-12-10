@@ -1,6 +1,4 @@
-"""Simulator for the Group 16 processor.
-Loads machine code from a .hex file and runs fetch, decode, execute until HLT,
-counting instructions, cycles, memory accesses and the instruction mix."""
+# simulator.py: runs .hex machine code with fetch, decode, execute and counts instructions, cycles and memory accesses
 
 import sys
 from cpu import *
@@ -197,7 +195,10 @@ def run(hex_file, mem_cost=M, show=True):
     out.append("Total cycles:          " + str(cycles))
     out.append("CPI:                   " + str(round(cpi, 2)))
     out.append("Memory accesses:       " + str(memory_accesses))
-    out.append("Instruction mix:       " + ", ".join(k + "=" + str(mix[k]) for k in mix))
+    used = []
+    for k in mix:
+        used.append(k + "=" + str(mix[k]))
+    out.append("Instruction mix:       " + ", ".join(used))
     out.append("")
     out.append("Data memory (non zero):")
     for address in range(128, 256):
@@ -212,17 +213,14 @@ def run(hex_file, mem_cost=M, show=True):
         'cycles': cycles,
         'cpi': cpi,
         'memory_accesses': memory_accesses,
-        'mix': dict(mix),
-        'memory': list(memory),
+        'mix': mix,
         'trace': out,
     }
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        print("usage: python simulator.py output/p1_add_sub.hex [M]")
-    else:
-        cost = M
-        if len(sys.argv) > 2:
-            cost = int(sys.argv[2])
-        run(sys.argv[1], cost)
+    # usage: python simulator.py output/p1_add_sub.hex [M]
+    cost = M
+    if len(sys.argv) > 2:
+        cost = int(sys.argv[2])
+    run(sys.argv[1], cost)

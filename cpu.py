@@ -1,5 +1,4 @@
-"""Group 16 processor model: our parameters, the opcode table and the instruction formats.
-assembler.py and simulator.py both import this file, so they always use the same opcodes."""
+# cpu.py: group parameters, opcode table and instruction formats (shared by assembler and simulator)
 
 # group details
 GROUP = 16

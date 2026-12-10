@@ -1,5 +1,4 @@
-"""Two-pass assembler for the Group 16 processor.
-Reads an .asm file and writes output/<name>.hex (address + word) and output/<name>.lst (listing)."""
+# assembler.py: two-pass assembler, turns an .asm file into .hex machine code and a .lst listing
 
 import sys
 import os
@@ -14,16 +13,13 @@ def to_number(text):
     return int(text)
 
 
-# turn 'R3' into 3, reject anything outside R0-R7
+# turn 'R3' into 3
 def to_register(text):
-    text = text.strip().upper()
-    if len(text) != 2 or text[0] != 'R' or text[1] not in '01234567':
-        raise Exception("bad register: " + text)
-    return int(text[1])
+    return int(text.strip()[1])
 
 
+# a label or a number from 0 to 255
 def to_value(text, labels):
-    # a label or a number from 0 to 255
     text = text.strip()
     if text.upper() in labels:
         return labels[text.upper()]
@@ -73,9 +69,6 @@ def assemble(lines):
         if len(parts) > 1:
             args = parts[1].split(',')
 
-        if op not in opcodes:
-            raise Exception("unknown instruction: " + line)
-
         # opcode goes in the top 4 bits
         word = opcodes[op] << 12
         # register format: opcode rd rs 0
@@ -114,9 +107,7 @@ def save(name, words, data):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        print("usage: python assembler.py programs/p1_add_sub.asm")
-    else:
-        name = os.path.splitext(os.path.basename(sys.argv[1]))[0]
-        words, data = assemble(open(sys.argv[1]).readlines())
-        print("\n".join(save(name, words, data)))
+    # usage: python assembler.py programs/p1_add_sub.asm
+    name = os.path.splitext(os.path.basename(sys.argv[1]))[0]
+    words, data = assemble(open(sys.argv[1]).readlines())
+    print("\n".join(save(name, words, data)))

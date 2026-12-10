@@ -1,13 +1,15 @@
-"""Assembles and runs all five programs, saves traces, and draws the four graphs in graphs/."""
+# run_all.py: main file, assembles and runs all five programs, saves the traces and draws the four graphs
+# CSL-327 Computer Architecture Lab project, Group 16
+# Abdul Wali          01-134242-007
+# Malik Junaid Ahmed  01-134242-061
 
-import matplotlib
-matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import os
 import assembler
 import simulator
 from cpu import *
 
+# ---- setup ----
 programs = ['p1_add_sub', 'p2_fibonacci', 'p3_reverse_copy', 'p2_fibonacci_opt', 'xor_demo']
 # the three required programs
 main3 = ['p1_add_sub', 'p2_fibonacci', 'p3_reverse_copy']
@@ -15,7 +17,7 @@ labels = ['Program 1', 'Program 2', 'Program 3']
 colors = ['#4C72B0', '#DD8452', '#55A868']
 os.makedirs("graphs", exist_ok=True)
 
-# assemble and run every program, save the traces
+# ---- assemble and run every program, save the traces ----
 results = {}
 for p in programs:
     words, data = assembler.assemble(open("programs/" + p + ".asm").readlines())
@@ -26,7 +28,7 @@ for p in programs:
     print(p.ljust(18), "instructions", r['instructions'], " cycles", r['cycles'],
           " CPI", round(r['cpi'], 2), " memory accesses", r['memory_accesses'])
 
-# bar chart: total cycles of the three programs
+# ---- bar chart: total cycles of the three programs ----
 plt.figure(figsize=(6, 4))
 values = [results[p]['cycles'] for p in main3]
 plt.bar(labels, values, color=colors)
@@ -36,9 +38,9 @@ plt.title('Total Cycles per Program (M = ' + str(M) + ')')
 plt.ylabel('Cycles')
 plt.tight_layout()
 plt.savefig("graphs/cycles_per_program.png", dpi=200)
-plt.close()
+plt.show()
 
-# bar chart: original vs optimized program 2
+# ---- bar chart: original vs optimized program 2 ----
 plt.figure(figsize=(6, 4))
 values = [results['p2_fibonacci']['cycles'], results['p2_fibonacci_opt']['cycles']]
 plt.bar(['Program 2 (original)', 'Program 2 (with LOOP)'], values, color=['#4C72B0', '#55A868'])
@@ -48,9 +50,9 @@ plt.title('Original vs Optimized')
 plt.ylabel('Cycles')
 plt.tight_layout()
 plt.savefig("graphs/original_vs_optimized.png", dpi=200)
-plt.close()
+plt.show()
 
-# pie charts: instruction mix
+# ---- pie charts: instruction mix ----
 fig, axes = plt.subplots(1, 3, figsize=(14, 5.2))
 for i in range(3):
     mix = results[main3[i]]['mix']
@@ -63,9 +65,9 @@ for i in range(3):
 plt.suptitle('Instruction Mix', fontsize=14)
 plt.tight_layout(rect=[0, 0.05, 1, 0.95])
 plt.savefig("graphs/instruction_mix.png", dpi=200)
-plt.close()
+plt.show()
 
-# line graph: total cycles when M goes from 1 to 5
+# ---- line graph: total cycles when M goes from 1 to 5 ----
 plt.figure(figsize=(6, 4))
 for i in range(3):
     ys = []
@@ -81,4 +83,4 @@ plt.legend()
 plt.grid(alpha=0.3)
 plt.tight_layout()
 plt.savefig("graphs/memory_cost.png", dpi=200)
-plt.close()
+plt.show()

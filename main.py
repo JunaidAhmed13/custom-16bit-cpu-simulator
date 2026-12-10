@@ -1,4 +1,4 @@
-# run_all.py: main file, assembles and runs all five programs, saves the traces and draws the four graphs
+# main.py: main file, assembles and runs all five programs, saves the traces and draws the four graphs
 # CSL-327 Computer Architecture Lab project, Group 16
 # Abdul Wali          01-134242-007
 # Malik Junaid Ahmed  01-134242-061
@@ -10,9 +10,9 @@ import simulator
 from cpu import *
 
 # ---- setup ----
-programs = ['p1_add_sub', 'p2_fibonacci', 'p3_reverse_copy', 'p2_fibonacci_opt', 'xor_demo']
+programs = ['p1-add-sub', 'p2-fibonacci', 'p3-reverse-copy', 'p2-fibonacci-opt', 'xor-demo']
 # the three required programs
-main3 = ['p1_add_sub', 'p2_fibonacci', 'p3_reverse_copy']
+main3 = ['p1-add-sub', 'p2-fibonacci', 'p3-reverse-copy']
 labels = ['Program 1', 'Program 2', 'Program 3']
 colors = ['#4C72B0', '#DD8452', '#55A868']
 os.makedirs("graphs", exist_ok=True)
@@ -23,7 +23,7 @@ for p in programs:
     words, data = assembler.assemble(open("programs/" + p + ".asm").readlines())
     assembler.save(p, words, data)
     r = simulator.run("output/" + p + ".hex", M, False)
-    open("output/" + p + "_trace.txt", "w").write("\n".join(r['trace']) + "\n")
+    open("output/" + p + "-trace.txt", "w").write("\n".join(r['trace']) + "\n")
     results[p] = r
     print(p.ljust(18), "instructions", r['instructions'], " cycles", r['cycles'],
           " CPI", round(r['cpi'], 2), " memory accesses", r['memory_accesses'])
@@ -37,19 +37,19 @@ for i in range(3):
 plt.title('Total Cycles per Program (M = ' + str(M) + ')')
 plt.ylabel('Cycles')
 plt.tight_layout()
-plt.savefig("graphs/cycles_per_program.png", dpi=200)
+plt.savefig("graphs/cycles-per-program.png", dpi=200)
 plt.show()
 
 # ---- bar chart: original vs optimized program 2 ----
 plt.figure(figsize=(6, 4))
-values = [results['p2_fibonacci']['cycles'], results['p2_fibonacci_opt']['cycles']]
+values = [results['p2-fibonacci']['cycles'], results['p2-fibonacci-opt']['cycles']]
 plt.bar(['Program 2 (original)', 'Program 2 (with LOOP)'], values, color=['#4C72B0', '#55A868'])
 for i in range(2):
     plt.text(i, values[i] + 0.5, str(values[i]), ha='center')
 plt.title('Original vs Optimized')
 plt.ylabel('Cycles')
 plt.tight_layout()
-plt.savefig("graphs/original_vs_optimized.png", dpi=200)
+plt.savefig("graphs/original-vs-optimized.png", dpi=200)
 plt.show()
 
 # ---- pie charts: instruction mix ----
@@ -64,7 +64,7 @@ for i in range(3):
     axes[i].set_title(labels[i] + ' (' + str(results[main3[i]]['instructions']) + ' instructions)')
 plt.suptitle('Instruction Mix', fontsize=14)
 plt.tight_layout(rect=[0, 0.05, 1, 0.95])
-plt.savefig("graphs/instruction_mix.png", dpi=200)
+plt.savefig("graphs/instruction-mix.png", dpi=200)
 plt.show()
 
 # ---- line graph: total cycles when M goes from 1 to 5 ----
@@ -82,5 +82,5 @@ plt.title('Effect of Memory Speed')
 plt.legend()
 plt.grid(alpha=0.3)
 plt.tight_layout()
-plt.savefig("graphs/memory_cost.png", dpi=200)
+plt.savefig("graphs/memory-cost.png", dpi=200)
 plt.show()

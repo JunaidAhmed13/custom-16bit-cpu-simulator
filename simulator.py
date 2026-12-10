@@ -219,7 +219,7 @@ def run(hex_file, mem_cost=M, show=True):
 
 
 if __name__ == "__main__":
-    # usage: python simulator.py output/p1_add_sub.hex [M]
+    # usage: python simulator.py output/p1-add-sub.hex [M]
     cost = M
     if len(sys.argv) > 2:
         cost = int(sys.argv[2])

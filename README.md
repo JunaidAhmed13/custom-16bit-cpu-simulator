@@ -16,7 +16,7 @@ CPI and memory accesses.
 | `cpu.py` | Group parameters and the opcode table |
 | `assembler.py` | Two-pass assembler, writes `output/*.hex` and `output/*.lst` |
 | `simulator.py` | Runs a `.hex` file and prints the trace and counters |
-| `run_all.py` | Runs every program and draws the graphs in `graphs/` |
+| `main.py` | Main file: runs every program and draws the graphs in `graphs/` |
 | `programs/` | Program 1, Program 2 (Fibonacci) and its LOOP version, Program 3 (reverse copy), XOR demo |
 | `emu8086/` | Programs 2 and 3 in 8086 assembly with EMU8086 screenshots |
 | `docs/` | Report and design document |
@@ -26,10 +26,10 @@ CPI and memory accesses.
 Needs Python 3 and Matplotlib.
 
 ```
-python assembler.py programs/p1_add_sub.asm
-python simulator.py output/p1_add_sub.hex
-python simulator.py output/p3_reverse_copy.hex 5
-python run_all.py
+python assembler.py programs/p1-add-sub.asm
+python simulator.py output/p1-add-sub.hex
+python simulator.py output/p3-reverse-copy.hex 5
+python main.py
 ```
 
 The number after the `.hex` file is the memory cost M (default 3).

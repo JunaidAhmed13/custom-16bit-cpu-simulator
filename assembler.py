@@ -107,7 +107,7 @@ def save(name, words, data):
 
 
 if __name__ == "__main__":
-    # usage: python assembler.py programs/p1_add_sub.asm
+    # usage: python assembler.py programs/p1-add-sub.asm
     name = os.path.splitext(os.path.basename(sys.argv[1]))[0]
     words, data = assemble(open(sys.argv[1]).readlines())
     print("\n".join(save(name, words, data)))
